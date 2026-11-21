@@ -1,6 +1,6 @@
-# How Kiro was used (draft)
+# How Kiro was used
 
-Draft for the Devpost write-up. Every example below comes from `docs/KIRO_LOG.md`, which has the seeds and numbers.
+How AgentVault was built with Kiro, for the Kiroween 2026 hackathon. Every example below comes from `docs/KIRO_LOG.md`, which has the seeds and numbers.
 
 ## At a glance
 

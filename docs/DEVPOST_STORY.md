@@ -1,4 +1,4 @@
-# Devpost project story (draft)
+# Devpost project story
 
 Paste into the Devpost "About the project" fields. The Kiro section is in `docs/KIRO_WRITEUP.md`. Owen built this alone, so the text says "I"; the section headings with "we" are Devpost's own field names.
 
