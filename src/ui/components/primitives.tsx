@@ -43,16 +43,18 @@ export function CardTitle({ children, as: Tag = "h2" }: { children: ReactNode; a
 
 type BadgeTone = "neutral" | "allow" | "hold" | "deny" | "accent";
 
+// Status badges get a faint fill of their own color (12% into surface), so a held
+// badge reads as a status chip, not as the Kiroween orange button (telemetry design).
 const BADGE: Record<BadgeTone, string> = {
-  neutral: "border-border text-text-muted",
-  allow: "border-allow text-allow",
-  hold: "border-hold text-hold",
-  deny: "border-deny text-deny",
-  accent: "border-accent text-accent",
+  neutral: "border-border bg-surface text-text-muted",
+  allow: "border-allow bg-[color-mix(in_srgb,var(--allow)_12%,var(--surface))] text-allow",
+  hold: "border-hold bg-[color-mix(in_srgb,var(--hold)_12%,var(--surface))] text-hold",
+  deny: "border-deny bg-[color-mix(in_srgb,var(--deny)_12%,var(--surface))] text-deny",
+  accent: "border-accent bg-surface text-accent",
 };
 
 export function Badge({ tone = "neutral", children, className }: { tone?: BadgeTone; children: ReactNode; className?: string }) {
-  return <span className={cn("inline-flex items-center gap-1 rounded-full border bg-surface px-2 py-0.5 text-xs font-medium", BADGE[tone], className)}>{children}</span>;
+  return <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium", BADGE[tone], className)}>{children}</span>;
 }
 
 export function PageTitle({ children, actions }: { children: ReactNode; actions?: ReactNode }) {
