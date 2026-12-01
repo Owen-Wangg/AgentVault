@@ -66,6 +66,26 @@ describe("<FeedView>", () => {
     expect(second!.textContent).toContain("All checks passed.");
   });
 
+  it("UI-34, UI-37: reasons are short labels with the sentence on hover, amounts are right-aligned, and held and denied rows carry an edge", async () => {
+    render(<FeedView workspaceId="w1" agentNames={{}} stream={stream} />);
+    act(() => {
+      FakeSource.last.emit("audit", decision("a1", "nimbus-weather", "1500", "allow", []));
+      FakeSource.last.emit("audit", decision("a1", "nimbus-weather", "9000000", "deny", ["OVER_TX_MAX"]));
+      FakeSource.last.emit("audit", decision("a2", "stripe", "480000000", "hold", ["HELD_TAINTED"]));
+      FakeSource.last.emit("ready", {});
+    });
+    await flush();
+    const [held, denied, allowed] = bodyRows();
+    const tag = within(held!).getByTitle("Held: this session read untrusted content, so refunds and payouts need approval.");
+    expect(tag.querySelector("[aria-hidden]")!.textContent).toBe("Untrusted input");
+    expect(held!.querySelector("td")!.className).toContain("border-l-hold");
+    expect(denied!.querySelector("td")!.className).toContain("border-l-deny");
+    expect(allowed!.querySelector("td")!.className).toContain("border-l-transparent");
+    expect(held!.querySelectorAll("td")[3]!.className).toContain("text-right");
+    // The reason filter lists the labels.
+    expect(screen.getByRole("option", { name: "Untrusted input" })).toBeTruthy();
+  });
+
   it("UI-25: a held payee change shows the requested account as text, and the applied change replaces it", async () => {
     render(<FeedView workspaceId="w1" agentNames={{}} stream={stream} />);
     const held = decision("a1", "acme-supplies", "0", "hold", ["HELD_TAINTED"]);

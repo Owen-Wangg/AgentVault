@@ -6,7 +6,8 @@ import { REASON_CODES } from "@/core/policy";
 import { Amount } from "@/ui/components/Amount";
 import { DataState } from "@/ui/components/DataState";
 import { StreamStatusBadge } from "@/ui/components/StreamStatusBadge";
-import { Badge, PageTitle } from "@/ui/components/primitives";
+import { ReasonTags } from "@/ui/components/ReasonTags";
+import { Badge, PageTitle, cn } from "@/ui/components/primitives";
 import { useCopy } from "@/ui/ThemeProvider";
 import { type DecisionKind, type FeedFilter, type FeedRow, feedRows, filterRows } from "@/ui/events/summarize";
 import { type EventStreamOptions, useEventStream } from "@/ui/events/use-event-stream";
@@ -17,9 +18,12 @@ const MAX_ROWS = 300;
 
 const DECISION_TONE: Record<DecisionKind, "allow" | "hold" | "deny"> = { allow: "allow", hold: "hold", deny: "deny" };
 
+/** UI-37: a left edge on held and denied rows; allowed rows keep a clear one, so columns line up. */
+const ROW_EDGE: Record<DecisionKind, string> = { allow: "border-l-transparent", hold: "border-l-hold", deny: "border-l-deny" };
+
 /** The live feed (UI-6): each decision with time, agent, vendor, amount, decision, and reasons in plain language. */
 export function FeedView({ workspaceId, agentNames, stream }: { workspaceId: string; agentNames: Record<string, string>; stream?: EventStreamOptions }) {
-  const { t } = useCopy();
+  const { t, reasonTag } = useCopy();
   const { events, status, ready, resume } = useEventStream(workspaceId, stream);
   const [filter, setFilter] = useState<FeedFilter>({});
   const rows = useMemo(() => feedRows(events), [events]);
@@ -57,7 +61,7 @@ export function FeedView({ workspaceId, agentNames, stream }: { workspaceId: str
         <FilterSelect label={t("feed.filterReason")} value={filter.reason ?? ""} onChange={set("reason")}>
           {REASON_CODES.map((code) => (
             <option key={code} value={code}>
-              {code}
+              {reasonTag(code)}
             </option>
           ))}
         </FilterSelect>
@@ -70,7 +74,7 @@ export function FeedView({ workspaceId, agentNames, stream }: { workspaceId: str
             <thead className="border-b border-border bg-surface-muted text-text-muted">
               <tr>
                 {(["feed.time", "feed.agent", "feed.vendor", "feed.amount", "feed.decision", "feed.reasons"] as const).map((k) => (
-                  <th key={k} scope="col" className="px-3 py-2 font-medium">
+                  <th key={k} scope="col" className={cn("px-3 py-2 font-medium", k === "feed.time" && "border-l-4 border-l-transparent", k === "feed.amount" && "text-right")}>
                     {t(k)}
                   </th>
                 ))}
@@ -102,18 +106,18 @@ function FilterSelect({ label, value, onChange, children }: { label: string; val
 }
 
 function Row({ row, agentNames }: { row: FeedRow; agentNames: Record<string, string> }) {
-  const { t, reasonText } = useCopy();
+  const { t } = useCopy();
   return (
-    <tr className="align-top">
-      <td className="whitespace-nowrap px-3 py-2">
+    <tr className="align-top" data-decision={row.decision}>
+      <td className={cn("whitespace-nowrap border-l-4 px-3 py-2", ROW_EDGE[row.decision])}>
         <LocalTime iso={row.at} format="time" />
       </td>
-      <td className="px-3 py-2">{agentLabel(agentNames, row.agentId)}</td>
-      <td className="px-3 py-2">
+      <td className="whitespace-nowrap px-3 py-2">{agentLabel(agentNames, row.agentId)}</td>
+      <td className="whitespace-nowrap px-3 py-2">
         {row.vendor}
         <span className="block font-mono text-xs text-text-muted">{row.tool}</span>
       </td>
-      <td className="whitespace-nowrap px-3 py-2">
+      <td className="whitespace-nowrap px-3 py-2 text-right">
         <Amount value={row.amountMicros} />
       </td>
       <td className="px-3 py-2">
@@ -124,11 +128,8 @@ function Row({ row, agentNames }: { row: FeedRow; agentNames: Record<string, str
         {row.reasons.length === 0 ? (
           <span className="text-text-muted">{t("feed.noReasons")}</span>
         ) : (
-          <ul className="flex flex-col gap-1">
-            {row.reasons.map((r) => (
-              <li key={r.code}>{reasonText(r.code)}</li>
-            ))}
-          </ul>
+          // UI-34: short labels; the sentences are on hover and for screen readers.
+          <ReasonTags codes={row.reasons.map((r) => r.code)} />
         )}
         {row.payeeChange ? (
           // payout-rails PO-12. References render as text, never as links.

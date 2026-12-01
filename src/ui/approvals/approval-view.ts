@@ -68,3 +68,18 @@ export function timeLeft(expiresAt: string, now: number): string | null {
   const seconds = Math.ceil(ms / 1000);
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
+
+export type ApprovalTitleKind = "payee" | "payout" | "refund" | "generic";
+
+/**
+ * Which plain-language title an approval card gets (UI-36): what
+ * approving it would do. A `payee.update` names the account it would
+ * switch to; without one it falls back to the generic title.
+ */
+export function approvalTitle(a: Pick<InboxApproval, "tool" | "args">): { kind: "payee"; payee: string } | { kind: Exclude<ApprovalTitleKind, "payee"> } {
+  const payee = a.args.payee_ref;
+  if (a.tool === "payee.update" && payee !== undefined && payee.length > 0) return { kind: "payee", payee };
+  if (a.tool === "payout.create" || a.tool === "paypal.payout") return { kind: "payout" };
+  if (a.tool === "stripe.refund") return { kind: "refund" };
+  return { kind: "generic" };
+}

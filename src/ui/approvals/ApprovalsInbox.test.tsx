@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { EventStreamOptions } from "@/ui/events/use-event-stream";
 import { type ApprovalsApi, ApprovalsInbox } from "./ApprovalsInbox";
-import { parseApprovals, timeLeft } from "./approval-view";
+import { approvalTitle, parseApprovals, timeLeft } from "./approval-view";
 
 afterEach(cleanup);
 
@@ -54,8 +54,8 @@ function api(lists: unknown[][], actResult = { status: 200, body: { status: "exe
   return { list, act: actFn } satisfies ApprovalsApi;
 }
 
-function mount(a: ApprovalsApi, props: { canAct?: boolean; isSandbox?: boolean; now?: () => number } = {}) {
-  render(<ApprovalsInbox workspaceId="w1" isSandbox={props.isSandbox ?? true} canAct={props.canAct ?? true} agentNames={{ a1: "billing-bot" }} api={a} now={props.now ?? (() => NOW)} stream={stream} />);
+function mount(a: ApprovalsApi, props: { canAct?: boolean; now?: () => number } = {}) {
+  render(<ApprovalsInbox workspaceId="w1" canAct={props.canAct ?? true} agentNames={{ a1: "billing-bot" }} api={a} now={props.now ?? (() => NOW)} stream={stream} />);
 }
 
 describe("approval view", () => {
@@ -119,10 +119,29 @@ describe("<ApprovalsInbox>", () => {
     expect(card.querySelector("a")).toBeNull();
   });
 
-  it("UI-21: notes that the sandbox uses mock rails only", async () => {
+  it("UI-33: leaves the mock-rails note to the workspace header, so the page shows it once", async () => {
     mount(api([[]]));
     expect(await screen.findByText("Nothing is waiting for approval.")).toBeTruthy();
-    expect(screen.getByRole("note").textContent).toContain("mock rails only");
+    expect(screen.queryByRole("note")).toBeNull();
+  });
+
+  it("UI-36: titles a payee change with the account it would switch to, as text, and keeps the tool in the card's name", async () => {
+    const change = refund({
+      request: { ...refund().request, vendor: "acme-supplies-1", tool: "payee.update", amount_micros: "0", args: { payee_ref: "acct_1Attacker" } },
+      reasons: [{ code: "HELD_TAINTED" }],
+    });
+    mount(api([[change]]));
+    const card = await screen.findByRole("region", { name: /payee\.update.*acme-supplies-1/ });
+    const title = within(card).getByRole("heading");
+    expect(title.textContent).toBe("Change acme-supplies-1's payout account to acct_1Attacker");
+    expect(title.querySelector("a")).toBeNull();
+    expect(card.getAttribute("aria-labelledby")).toContain("-meta");
+  });
+
+  it("UI-36: titles a refund with its verb, amount, and vendor", async () => {
+    mount(api([[refund()]]));
+    const card = await screen.findByRole("region", { name: /billing-bot/ });
+    expect(within(card).getByRole("heading").textContent).toBe("Refund $480.00 through nimbus-weather");
   });
 
   it("UI-9, HITL-2: approve sends the action, says the request ran, and reloads the list", async () => {
@@ -152,7 +171,7 @@ describe("<ApprovalsInbox>", () => {
   });
 
   it("HITL-11: someone who may not act sees the approval without buttons", async () => {
-    mount(api([[refund()]]), { canAct: false, isSandbox: false });
+    mount(api([[refund()]]), { canAct: false });
     await screen.findByText("14:05");
     expect(screen.queryByRole("button", { name: /Approve|Deny/ })).toBeNull();
   });
@@ -171,5 +190,17 @@ describe("<ApprovalsInbox>", () => {
     mount({ list, act: vi.fn() });
     fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
     expect(await screen.findByText("14:05")).toBeTruthy();
+  });
+});
+
+describe("approvalTitle", () => {
+  it("UI-36: picks the title by tool, and a payee change without an account falls back to the generic one", () => {
+    expect(approvalTitle({ tool: "payee.update", args: { payee_ref: "acct_1" } })).toEqual({ kind: "payee", payee: "acct_1" });
+    expect(approvalTitle({ tool: "payee.update", args: {} })).toEqual({ kind: "generic" });
+    expect(approvalTitle({ tool: "payee.update", args: { payee_ref: "" } })).toEqual({ kind: "generic" });
+    expect(approvalTitle({ tool: "payout.create", args: {} })).toEqual({ kind: "payout" });
+    expect(approvalTitle({ tool: "paypal.payout", args: {} })).toEqual({ kind: "payout" });
+    expect(approvalTitle({ tool: "stripe.refund", args: {} })).toEqual({ kind: "refund" });
+    expect(approvalTitle({ tool: "x402.pay", args: {} })).toEqual({ kind: "generic" });
   });
 });

@@ -1,11 +1,15 @@
 "use client";
 
-import { AlertTriangle, Ban, Lock, PauseCircle } from "lucide-react";
+import { AlertTriangle, ArrowRight, Ban, Lock, type LucideIcon, PauseCircle, Wallet } from "lucide-react";
+import Link from "next/link";
 import { useMemo, useState } from "react";
+import type { Micros } from "@/core/money";
 import { Amount } from "@/ui/components/Amount";
 import { DataState } from "@/ui/components/DataState";
 import { StreamStatusBadge } from "@/ui/components/StreamStatusBadge";
-import { Card, CardTitle, PageTitle } from "@/ui/components/primitives";
+import { ReasonTags } from "@/ui/components/ReasonTags";
+import { Card, CardTitle, PageTitle, cn } from "@/ui/components/primitives";
+import { fill } from "@/ui/copy";
 import { LocalTime } from "@/ui/LocalTime";
 import { useCopy } from "@/ui/ThemeProvider";
 import { type Alert, RANGES, type Range, isCapped, summarize } from "@/ui/events/summarize";
@@ -66,16 +70,41 @@ export function OverviewView({
       {tour ? <TourCard tour={tour} /> : null}
       <DataState status={ready || events.length > 0 ? "ready" : "loading"} empty="">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Kpi label={t("overview.spend")}>
+          {/* UI-35: each card has one line of context; held stands out while anything waits. */}
+          <Kpi icon={Wallet} label={t("overview.spend")} context={fill(t("overview.ctx.settled"), { n: String(overview.settledCount) })}>
             {isCapped(overview.spendMicros) ? "≥ " : null}
             <Amount value={overview.spendMicros} />
           </Kpi>
-          <Kpi label={t("overview.blocked")}>
+          <Kpi icon={Ban} tone="deny" label={t("overview.blocked")} context={fill(t("overview.ctx.denied"), { n: String(overview.decisions.deny) })}>
             {isCapped(overview.blockedMicros) ? "≥ " : null}
-            <Amount value={overview.blockedMicros} className="text-deny" />
+            <Amount value={overview.blockedMicros} />
           </Kpi>
-          <Kpi label={t("overview.held")}>{overview.pendingApprovals}</Kpi>
-          <Kpi label={t("overview.frozen")}>{overview.frozenAgents.length}</Kpi>
+          <Kpi
+            icon={PauseCircle}
+            tone={overview.pendingApprovals > 0 ? "hold" : undefined}
+            label={t("overview.held")}
+            context={
+              overview.pendingApprovals > 0 ? (
+                <>
+                  {isCapped(overview.heldMicros) ? "≥ " : null}
+                  <HeldContext amount={overview.heldMicros} />
+                  <CardLink href="/approvals">{t("overview.ctx.review")}</CardLink>
+                </>
+              ) : (
+                t("overview.ctx.noneHeld")
+              )
+            }
+          >
+            {overview.pendingApprovals}
+          </Kpi>
+          <Kpi
+            icon={Lock}
+            tone={overview.frozenAgents.length > 0 ? "deny" : undefined}
+            label={t("overview.frozen")}
+            context={overview.frozenAgents.length > 0 ? <CardLink href="/agents">{t("overview.ctx.frozen")}</CardLink> : t("overview.ctx.noneFrozen")}
+          >
+            {overview.frozenAgents.length}
+          </Kpi>
         </div>
         <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
           <Card className="lg:col-span-2">
@@ -104,17 +133,60 @@ export function OverviewView({
   );
 }
 
-function Kpi({ label, children }: { label: string; children: React.ReactNode }) {
+const KPI_TONE = {
+  hold: { card: "border-hold", value: "text-hold" },
+  deny: { card: "", value: "text-deny" },
+} as const;
+
+function Kpi({
+  icon: Icon,
+  label,
+  tone,
+  context,
+  children,
+}: {
+  icon: LucideIcon;
+  label: string;
+  tone?: keyof typeof KPI_TONE | undefined;
+  context: React.ReactNode;
+  children: React.ReactNode;
+}) {
   return (
-    <Card>
-      <CardTitle>{label}</CardTitle>
-      <p className="mt-2 text-2xl font-semibold">{children}</p>
+    <Card className={cn("flex flex-col", tone && KPI_TONE[tone].card)} data-tone={tone}>
+      <div className="flex items-center justify-between gap-2">
+        <CardTitle>{label}</CardTitle>
+        <Icon aria-hidden="true" className={cn("size-4 shrink-0 text-text-muted", tone && KPI_TONE[tone].value)} />
+      </div>
+      <p className={cn("mt-2 text-3xl font-semibold tabular-nums", tone && KPI_TONE[tone].value)}>{children}</p>
+      <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-text-muted">{context}</p>
     </Card>
   );
 }
 
+/** "$1,380.00 waiting", with the amount exact (UI-11). */
+function HeldContext({ amount }: { amount: Micros }) {
+  const { t } = useCopy();
+  const [before, after] = t("overview.ctx.held").split("{amount}");
+  return (
+    <span>
+      {before}
+      <Amount value={amount} />
+      {after}
+    </span>
+  );
+}
+
+function CardLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link href={href} className="inline-flex items-center gap-1 font-medium text-accent underline-offset-2 hover:underline">
+      {children}
+      <ArrowRight aria-hidden="true" className="size-3.5" />
+    </Link>
+  );
+}
+
 function AlertItem({ alert, agentNames }: { alert: Alert; agentNames: Record<string, string> }) {
-  const { t, reasonText } = useCopy();
+  const { t } = useCopy();
   const when = <LocalTime iso={alert.at} format="time" />;
   if (alert.kind === "frozen") {
     return (
@@ -143,8 +215,10 @@ function AlertItem({ alert, agentNames }: { alert: Alert; agentNames: Record<str
     <li className="flex items-start gap-3 py-2 text-sm">
       <Icon aria-hidden="true" className={`mt-0.5 size-4 shrink-0 ${row.decision === "deny" ? "text-deny" : "text-hold"}`} />
       <span>
-        <span className="font-medium">{agentLabel(agentNames, row.agentId)}</span> → {row.vendor} <Amount value={row.amountMicros} />:{" "}
-        {row.reasons.map((r) => reasonText(r.code)).join(" ")} · {when}
+        <span className="font-medium">{agentLabel(agentNames, row.agentId)}</span> → {row.vendor} <Amount value={row.amountMicros} /> ·{" "}
+        {when}
+        {/* UI-34: short labels; the sentences are on hover and for screen readers. */}
+        <ReasonTags codes={row.reasons.map((r) => r.code)} className="mt-1" />
       </span>
     </li>
   );

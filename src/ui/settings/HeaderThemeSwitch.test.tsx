@@ -66,4 +66,23 @@ describe("<HeaderThemeSwitch>", () => {
     );
     expect(screen.getByRole("switch", { name: "Kiroween mode" }).getAttribute("aria-checked")).toBe("true");
   });
+
+  it("UI-21, UI-33: the sandbox's mock-rails note is visible text in the header, once, and only in the sandbox", () => {
+    const { unmount } = render(
+      <ThemeProvider initial="default">
+        <WorkspaceHeader workspace={{ name: "sandbox-1", isSandbox: true }} />
+      </ThemeProvider>,
+    );
+    const notes = screen.getAllByRole("note");
+    expect(notes).toHaveLength(1);
+    expect(notes[0]!.textContent).toContain("Mock rails only");
+    expect(notes[0]!.textContent).toContain("no real money moves");
+    unmount();
+    render(
+      <ThemeProvider initial="default">
+        <WorkspaceHeader workspace={{ name: "mine", isSandbox: false }} />
+      </ThemeProvider>,
+    );
+    expect(screen.queryByRole("note")).toBeNull();
+  });
 });

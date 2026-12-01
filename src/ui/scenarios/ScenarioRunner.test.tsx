@@ -184,7 +184,24 @@ describe("<ScenarioRunner>", () => {
     expect(text).toContain("Spend blocked$0.00");
     expect(text).toContain("Held: this session read untrusted content");
     expect(text).toContain("×1");
+    // UI-34: the reason shows as its short label, with the sentence on hover.
+    expect(within(summary).getByTitle(/^Held: this session read untrusted content/).textContent).toContain("Untrusted input");
     expect(within(summary).getByRole("link", { name: /inbox/ }).getAttribute("href")).toBe("/approvals");
+  });
+
+  it("UI-38: starting a run scrolls its section into view", async () => {
+    const scroll = vi.fn();
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scroll;
+    try {
+      const { api } = pendingApi();
+      mount(api);
+      fireEvent.click(screen.getByRole("button", { name: "Run: Prompt injection" }));
+      await waitFor(() => expect(scroll).toHaveBeenCalledTimes(1));
+      expect(scroll.mock.contexts[0]).toBe(document.querySelector('section[aria-labelledby="run-title"]'));
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
   });
 
   it("AGT-10: a run that stopped early says so, and a run without holds has no inbox link", async () => {

@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Clock, ShieldAlert, X } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Amount } from "@/ui/components/Amount";
 import { DataState, type DataStatus } from "@/ui/components/DataState";
 import { StreamStatusBadge } from "@/ui/components/StreamStatusBadge";
@@ -10,7 +10,7 @@ import type { Copy, UiKey } from "@/ui/copy";
 import { useCopy } from "@/ui/ThemeProvider";
 import { type EventStreamOptions, useEventStream } from "@/ui/events/use-event-stream";
 import { agentLabel } from "@/ui/feed/agent-label";
-import { type InboxApproval, parseApprovals, timeLeft } from "./approval-view";
+import { type InboxApproval, approvalTitle, parseApprovals, timeLeft } from "./approval-view";
 
 export interface ApprovalsApi {
   list: () => Promise<{ status: number; body: unknown }>;
@@ -86,7 +86,6 @@ function useNow(now: () => number): number {
  */
 export function ApprovalsInbox({
   workspaceId,
-  isSandbox,
   canAct,
   agentNames,
   api = httpApprovalsApi,
@@ -94,7 +93,6 @@ export function ApprovalsInbox({
   stream,
 }: {
   workspaceId: string;
-  isSandbox: boolean;
   canAct: boolean;
   agentNames: Record<string, string>;
   api?: ApprovalsApi;
@@ -147,11 +145,6 @@ export function ApprovalsInbox({
   return (
     <>
       <PageTitle actions={<StreamStatusBadge status={streamStatus} onResume={resume} />}>{t("approvals.title")}</PageTitle>
-      {isSandbox ? (
-        <p className="mb-4 text-sm text-text-muted" role="note">
-          {t("workspace.sandboxNote")}
-        </p>
-      ) : null}
       <p role="status" aria-live="polite" className="mb-4 text-sm">
         {outcome ? <Badge tone={outcome.tone}>{outcome.text}</Badge> : null}
       </p>
@@ -187,12 +180,19 @@ function ApprovalCard({
   const { t, reasonText } = copy;
   const left = timeLeft(a.expiresAt, now);
   const titleId = `approval-${a.id}`;
+  const metaId = `approval-${a.id}-meta`;
   return (
-    <Card aria-labelledby={titleId}>
+    // UI-36: the card's name is both lines, so it still names the agent, tool, and vendor.
+    <Card aria-labelledby={`${titleId} ${metaId}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h2 id={titleId} className="text-base font-semibold">
-          {agentLabel(agentNames, a.agentId)} → <span className="font-mono">{a.tool}</span> · {a.vendor} · <Amount value={a.amountMicros} />
-        </h2>
+        <div className="min-w-0">
+          <h2 id={titleId} className="text-lg font-semibold">
+            <ApprovalTitle approval={a} />
+          </h2>
+          <p id={metaId} className="mt-0.5 text-sm text-text-muted">
+            {agentLabel(agentNames, a.agentId)} → <span className="font-mono">{a.tool}</span> · {a.vendor}
+          </p>
+        </div>
         <Badge tone={left ? "hold" : "deny"}>
           <Clock aria-hidden="true" className="size-3" />
           {left ? (
@@ -206,7 +206,7 @@ function ApprovalCard({
         </Badge>
       </div>
       {Object.keys(a.args).length > 0 ? (
-        <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 text-sm">
+        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 text-sm">
           {argRows(a.args, copy).map(({ key, label, value }) => (
             <div key={key} className="contents">
               <dt className="text-text-muted">{label}</dt>
@@ -243,5 +243,29 @@ function ApprovalCard({
         </div>
       ) : null}
     </Card>
+  );
+}
+
+/**
+ * What approving would do, in plain language (UI-36). The account a
+ * payee change would switch to is emphasized, as text, never a link.
+ */
+function ApprovalTitle({ approval: a }: { approval: InboxApproval }) {
+  const { t } = useCopy();
+  const title = approvalTitle(a);
+  const slots: Record<string, ReactNode> = {
+    vendor: a.vendor,
+    tool: <span className="font-mono">{a.tool}</span>,
+    amount: <Amount value={a.amountMicros} />,
+    payee: title.kind === "payee" ? <span className="break-all font-mono text-deny">{title.payee}</span> : null,
+  };
+  // Split the copy string on its {slots} so the parts can be styled; odd entries are slot names.
+  const parts = t(`approvals.title.${title.kind}`).split(/\{(\w+)\}/);
+  return (
+    <>
+      {parts.map((part, i) => (
+        <Fragment key={i}>{i % 2 === 1 ? (slots[part] ?? `{${part}}`) : part}</Fragment>
+      ))}
+    </>
   );
 }

@@ -2,10 +2,11 @@
 
 import { Bot, Play, ShieldAlert } from "lucide-react";
 import Link from "next/link";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { type LiveScenarioName, isLiveScenario } from "@/agents/gemini/scenarios";
 import type { ScenarioName } from "@/agents/scripted/scenarios";
 import { Amount } from "@/ui/components/Amount";
+import { ReasonTags } from "@/ui/components/ReasonTags";
 import { StreamStatusBadge } from "@/ui/components/StreamStatusBadge";
 import { Badge, Button, Card, CardTitle, PageTitle } from "@/ui/components/primitives";
 import type { UiKey } from "@/ui/copy";
@@ -132,6 +133,15 @@ export function ScenarioRunner({
     }
   }
 
+  // UI-38: bring the run into view when it starts, since it renders below the cards.
+  const runSection = useRef<HTMLElement>(null);
+  const runId = run?.runId;
+  useEffect(() => {
+    if (!runId) return;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    runSection.current?.scrollIntoView?.({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }, [runId]);
+
   const liveStop = run?.phase === "done" && run.result.stop ? LIVE_STOP_COPY[run.result.stop] : undefined;
   const offerScripted = run !== null && run.agent === "gemini" && ((run.phase === "done" && liveStop?.offerScripted) || run.phase === "failed");
 
@@ -174,7 +184,7 @@ export function ScenarioRunner({
       ) : null}
 
       {run ? (
-        <section aria-labelledby="run-title" className="mt-8">
+        <section ref={runSection} aria-labelledby="run-title" className="mt-8 scroll-mt-6">
           <h2 id="run-title" className="mb-3 flex flex-wrap items-center gap-2 text-lg font-semibold">
             {title(run.name)}
             {run.agent === "gemini" ? <Badge tone="accent">{t("scenarios.liveBadge")}</Badge> : null}
@@ -196,7 +206,7 @@ export function ScenarioRunner({
               <DecisionPath row={latestDecision} />
             </Card>
           ) : null}
-          <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
+          <div className="grid items-start gap-4 lg:grid-cols-[2fr_1fr]">
             <Card>
               <CardTitle>{t("scenarios.steps")}</CardTitle>
               <StepList steps={steps} running={running} />
@@ -264,7 +274,7 @@ function StepList({ steps, running }: { steps: RunStep[]; running: boolean }) {
 }
 
 function SummaryPanel({ result, note }: { result: RunResult; note?: UiKey | undefined }) {
-  const { t, reasonText } = useCopy();
+  const { t } = useCopy();
   const s = result.summary;
   return (
     <Card aria-labelledby="run-summary">
@@ -299,8 +309,9 @@ function SummaryPanel({ result, note }: { result: RunResult; note?: UiKey | unde
       ) : (
         <ul className="mt-2 flex flex-col gap-2 text-sm">
           {s.reasons.map((r) => (
-            <li key={r.code} className="flex justify-between gap-3">
-              <span>{reasonText(r.code)}</span>
+            <li key={r.code} className="flex items-center justify-between gap-3">
+              {/* UI-34, UI-38: the label, with the sentence on hover and for screen readers. */}
+              <ReasonTags codes={[r.code]} />
               <span className="font-mono">×{r.count}</span>
             </li>
           ))}

@@ -300,7 +300,19 @@ type UiKey =
   | "mcp.authError"
   | "mcp.invalidAmount"
   | "mcp.rejected"
-  | "mcp.unavailable";
+  | "mcp.unavailable"
+  | `tag.${ReasonCode}`
+  | "overview.ctx.settled"
+  | "overview.ctx.denied"
+  | "overview.ctx.held"
+  | "overview.ctx.noneHeld"
+  | "overview.ctx.review"
+  | "overview.ctx.frozen"
+  | "overview.ctx.noneFrozen"
+  | "approvals.title.payee"
+  | "approvals.title.payout"
+  | "approvals.title.refund"
+  | "approvals.title.generic";
 
 type CopyTable = Record<ReasonCode | UiKey, string>;
 
@@ -349,7 +361,7 @@ const defaultCopy: CopyTable = {
   "testnet.quotaUsed": "Today's 20 testnet payments are used up. Try again after midnight UTC.",
   "testnet.error": "The payment couldn't be made right now. Try again in a moment.",
   "workspace.sandbox": "Sandbox",
-  "workspace.sandboxNote": "Sandbox: mock rails only. Anyone can approve, deny, and unfreeze here, and no real money moves. It starts fresh every night.",
+  "workspace.sandboxNote": "Mock rails only: anyone can approve, deny, and unfreeze here, and no real money moves. It starts fresh every night.",
   "workspace.publicName": "Public demo workspace",
   "workspace.personal": "Your workspace",
   "workspace.none": "There's no workspace to show yet. Run pnpm db:seed to create the sandbox.",
@@ -623,6 +635,32 @@ const defaultCopy: CopyTable = {
   "mcp.rejected": "AgentVault rejected the request before checking it, so nothing was done.",
   "mcp.unavailable":
     "AgentVault couldn't be reached or didn't answer in a known way. A payment or tool request may still have run: if you retry, reuse the same idempotency key.",
+  // Short reason labels for crowded views (UI-34). The full sentences above stay where a person decides.
+  "tag.INVALID_REQUEST": "Invalid request",
+  "tag.AGENT_FROZEN": "Agent frozen",
+  "tag.OVER_TX_MAX": "Over per-payment limit",
+  "tag.OVER_WINDOW_CAP": "Over spending cap",
+  "tag.VELOCITY_EXCEEDED": "Too many calls",
+  "tag.VENDOR_NOT_ALLOWED": "Vendor not allowed",
+  "tag.TOOL_NOT_ALLOWED": "Tool not allowed",
+  "tag.DENY_INTENT_DRIFT": "Off task",
+  "tag.OVER_TASK_BUDGET": "Over task budget",
+  "tag.NEEDS_APPROVAL": "Over approval threshold",
+  "tag.HELD_TAINTED": "Untrusted input",
+  "tag.ADVISORY_DRIFT": "Possibly off task",
+  // KPI card context lines (UI-35). {n} is a count, {amount} a dollar amount.
+  "overview.ctx.settled": "{n} payments settled",
+  "overview.ctx.denied": "{n} requests denied",
+  "overview.ctx.held": "{amount} waiting",
+  "overview.ctx.noneHeld": "Nothing waiting",
+  "overview.ctx.review": "Review",
+  "overview.ctx.frozen": "Unfreeze on Agents",
+  "overview.ctx.noneFrozen": "No agents frozen",
+  // Approval card titles (UI-36): what approving would do.
+  "approvals.title.payee": "Change {vendor}'s payout account to {payee}",
+  "approvals.title.payout": "Pay out {amount} to {vendor}",
+  "approvals.title.refund": "Refund {amount} through {vendor}",
+  "approvals.title.generic": "{tool}: {amount} to {vendor}",
 };
 
 const kiroweenCopy: CopyTable = {
@@ -657,7 +695,7 @@ const kiroweenCopy: CopyTable = {
   "agents.truncated": "Showing the newest 200 agents. Older spirits still haunt the audit log.",
   "workspace.sandbox": "Haunted sandbox",
   "workspace.sandboxNote":
-    "Haunted sandbox: mock rails only. Anyone can approve, deny, and release agents from The Crypt here, and no real money moves. It rises fresh every night.",
+    "Mock rails only: anyone can approve, deny, and release agents from The Crypt here, and no real money moves. It rises fresh every night.",
   "workspace.publicName": "Public haunted workspace",
   "overview.frozen": "Agents in The Crypt",
   "path.title": "How the wards decided",
@@ -693,6 +731,15 @@ const kiroweenCopy: CopyTable = {
   "scenarios.runLive": "Summon a live AI agent",
   "scenarios.liveBadge": "Summoned AI agent",
   "scenarios.liveQuotaUsed": "Today's summonings are spent. The scripted runs still work.",
+  "tag.AGENT_FROZEN": "In The Crypt",
+  "tag.VELOCITY_EXCEEDED": "Ran wild",
+  "tag.HELD_TAINTED": "Haunted session",
+  "tag.NEEDS_APPROVAL": "Needs a blessing",
+  "tag.DENY_INTENT_DRIFT": "Wandered off task",
+  "overview.ctx.noneHeld": "No souls await judgment",
+  "overview.ctx.review": "Judge them",
+  "overview.ctx.frozen": "Release them on Agents",
+  "overview.ctx.noneFrozen": "The Crypt is empty",
 };
 
 export const copy = { default: defaultCopy, kiroween: kiroweenCopy } satisfies Record<Theme, CopyTable>;
@@ -711,16 +758,28 @@ export function reasonText(code: string, theme: Theme): string {
   return Object.hasOwn(copy[theme], code) ? copy[theme][code as ReasonCode] : code;
 }
 
+/** The short label for a reason code (UI-34), or the code itself if it's unknown. */
+export function reasonTag(code: string, theme: Theme): string {
+  const key = `tag.${code}`;
+  return Object.hasOwn(copy[theme], key) ? copy[theme][key as UiKey] : code;
+}
+
+/** Fills `{name}` slots in a copy string. The values are inserted as they are, never read as a pattern. */
+export function fill(text: string, values: Record<string, string>): string {
+  return text.replace(/\{(\w+)\}/g, (match, name: string) => (Object.hasOwn(values, name) ? (values[name] as string) : match));
+}
+
 /** The copy functions bound to one theme. */
 export interface Copy {
   theme: Theme;
   t: (key: ReasonCode | UiKey) => string;
   reasonText: (code: string) => string;
+  reasonTag: (code: string) => string;
 }
 
 const BOUND: Record<Theme, Copy> = {
-  default: { theme: "default", t: (key) => t(key, "default"), reasonText: (code) => reasonText(code, "default") },
-  kiroween: { theme: "kiroween", t: (key) => t(key, "kiroween"), reasonText: (code) => reasonText(code, "kiroween") },
+  default: { theme: "default", t: (key) => t(key, "default"), reasonText: (code) => reasonText(code, "default"), reasonTag: (code) => reasonTag(code, "default") },
+  kiroween: { theme: "kiroween", t: (key) => t(key, "kiroween"), reasonText: (code) => reasonText(code, "kiroween"), reasonTag: (code) => reasonTag(code, "kiroween") },
 };
 
 export const copyFor = (theme: Theme): Copy => BOUND[theme];

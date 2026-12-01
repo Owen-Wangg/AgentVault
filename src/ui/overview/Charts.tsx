@@ -60,7 +60,8 @@ export function DecisionsChart({ decisions }: { decisions: Overview["decisions"]
           <XAxis dataKey="name" stroke="var(--text-muted)" fontSize={12} />
           <YAxis allowDecimals={false} stroke="var(--text-muted)" fontSize={12} width={40} />
           <Tooltip cursor={{ fill: "var(--surface-muted)" }} contentStyle={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)" }} />
-          <Bar dataKey="count" isAnimationActive={false} />
+          {/* UI-35: each bar in its decision badge's color, from data[].fill. */}
+          <Bar dataKey="count" isAnimationActive={false} radius={[4, 4, 0, 0]} maxBarSize={56} />
         </BarChart>
       </ResponsiveContainer>
     </div>

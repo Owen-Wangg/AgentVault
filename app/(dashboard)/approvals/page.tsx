@@ -13,5 +13,5 @@ export default async function ApprovalsPage() {
   // The same rule the approval routes enforce (HITL-10, HITL-11): anyone in the current
   // sandbox, otherwise the signed-in owner. The routes check again; this only hides buttons.
   const canAct = workspace.isSandbox ? !workspace.retired : user !== null;
-  return <ApprovalsInbox workspaceId={workspace.id} isSandbox={workspace.isSandbox} canAct={canAct} agentNames={await getAgentNames(workspace.id)} />;
+  return <ApprovalsInbox workspaceId={workspace.id} canAct={canAct} agentNames={await getAgentNames(workspace.id)} />;
 }

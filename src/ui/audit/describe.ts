@@ -2,7 +2,7 @@ import { z } from "zod";
 import { isScenarioName } from "@/agents/scripted/scenarios";
 import type { EventType } from "@/core/audit/chain";
 import { MicrosSchema, toDisplay } from "@/core/money";
-import type { Copy, UiKey } from "@/ui/copy";
+import { type Copy, type UiKey, fill } from "@/ui/copy";
 import type { AuditEventMessage } from "@/ui/events/summarize";
 
 /**
@@ -63,9 +63,6 @@ export type DescribeOptions = {
   readonly sandbox?: boolean;
 };
 type Describers = { [K in keyof Schemas]: (p: z.infer<Schemas[K]>, c: Copy, o: DescribeOptions) => string };
-
-/** Fills `{name}` slots in a copy string. The values are inserted as they are, never read as a pattern. */
-const fill = (template: string, values: Record<string, string>): string => template.replace(/\{(\w+)\}/g, (slot, name: string) => values[name] ?? slot);
 
 const say = (c: Copy, key: UiKey, values: Record<string, string> = {}) => fill(c.t(key), values);
 
