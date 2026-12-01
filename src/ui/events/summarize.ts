@@ -99,7 +99,7 @@ const PayeeUpdatedPayload = z.looseObject({
 });
 
 const AgentPayload = z.looseObject({ agent_id: z.string() });
-const ApprovalPayload = z.looseObject({ approval_id: z.string() });
+const ApprovalPayload = z.looseObject({ approval_id: z.string(), decision_seq: z.number().int().optional() });
 
 export function decisionRow(event: AuditEventMessage): FeedRow | null {
   if (event.type !== "decision") return null;
@@ -166,10 +166,14 @@ export const inRange = (at: string, range: Range, now: number): boolean => range
 export interface Overview {
   /** Settled rail amounts in the range: money that moved. */
   spendMicros: Micros;
+  /** Settled rail results in the range (UI-35). */
+  settledCount: number;
   /** Requested amounts of denied decisions in the range. */
   blockedMicros: Micros;
   /** Approvals still pending: created and not yet decided or expired. */
   pendingApprovals: number;
+  /** The requested amounts of the pending approvals' decisions (UI-35). */
+  heldMicros: Micros;
   /** Agents frozen and not since unfrozen. */
   frozenAgents: string[];
   decisions: Record<DecisionKind, number>;
@@ -199,7 +203,8 @@ export function summarize(events: readonly AuditEventMessage[], range: Range, no
   }
 
   const settled: { at: number; amount: Micros }[] = [];
-  const pending = new Set<string>();
+  // Pending approval ID → its decision's seq, when the event names it.
+  const pending = new Map<string, number | undefined>();
   const frozen = new Set<string>();
   const alerts: Alert[] = [];
   for (const e of ordered) {
@@ -210,7 +215,7 @@ export function summarize(events: readonly AuditEventMessage[], range: Range, no
       }
     } else if (e.type === "approval_created") {
       const p = ApprovalPayload.safeParse(e.payload);
-      if (p.success) pending.add(p.data.approval_id);
+      if (p.success) pending.set(p.data.approval_id, p.data.decision_seq);
     } else if (e.type === "approval_decided" || e.type === "approval_expired") {
       const p = ApprovalPayload.safeParse(e.payload);
       if (p.success) pending.delete(p.data.approval_id);
@@ -230,11 +235,19 @@ export function summarize(events: readonly AuditEventMessage[], range: Range, no
     if (row.decision !== "allow" && inRange(row.at, range, now)) alerts.push({ kind: "decision", seq: row.seq, at: row.at, row });
   }
   alerts.sort((a, b) => b.seq - a.seq);
+  const bySeq = new Map(rows.map((r) => [r.seq, r]));
+  let held = micros(0n);
+  for (const seq of pending.values()) {
+    const row = seq === undefined ? undefined : bySeq.get(seq);
+    if (row) held = addCapped(held, row.amountMicros);
+  }
 
   return {
     spendMicros: settled.reduce((total, s) => addCapped(total, s.amount), micros(0n)),
+    settledCount: settled.length,
     blockedMicros: blocked,
     pendingApprovals: pending.size,
+    heldMicros: held,
     frozenAgents: [...frozen],
     decisions,
     spendSeries: series(settled, range, now, ordered[0]?.created_at),

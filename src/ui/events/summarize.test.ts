@@ -150,6 +150,31 @@ describe("overview", () => {
     expect(o.alerts.map((a) => a.kind)).toEqual(["frozen", "frozen"]);
   });
 
+  it("UI-35: counts settled payments and adds up the amounts still waiting for approval", () => {
+    const allowed = decision("allow", "1500");
+    const heldA = decision("hold", "900000000", ["HELD_TAINTED"]);
+    const heldB = decision("hold", "480000000", ["NEEDS_APPROVAL"]);
+    const heldC = decision("hold", "5000000", ["NEEDS_APPROVAL"]);
+    const events = [
+      allowed,
+      rail(allowed.seq, "settled", "1500"),
+      rail(allowed.seq, "failed"),
+      heldA,
+      ev("approval_created", { approval_id: "p1", decision_seq: heldA.seq }),
+      heldB,
+      ev("approval_created", { approval_id: "p2", decision_seq: heldB.seq }),
+      heldC,
+      ev("approval_created", { approval_id: "p3", decision_seq: heldC.seq }),
+      ev("approval_created", { approval_id: "p4" }), // names no decision: counted, adds no amount
+      ev("approval_decided", { approval_id: "p2", status: "denied" }),
+      ev("approval_expired", { approval_id: "p3" }),
+    ];
+    const o = summarize(events, "day", NOW);
+    expect(o.settledCount).toBe(1);
+    expect(o.pendingApprovals).toBe(2);
+    expect(o.heldMicros).toBe(900_000_000n);
+  });
+
   it("UI-5: recent alerts are denials, holds, freezes, and taints, newest first, at most 8", () => {
     const events = [decision("allow", "1"), ev("taint", { agent_id: "a1", url: "https://docs.example" }), ...Array.from({ length: 10 }, () => decision("deny", "1", ["OVER_TX_MAX"]))];
     const o = summarize(events, "day", NOW);
