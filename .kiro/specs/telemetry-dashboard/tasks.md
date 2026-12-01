@@ -114,3 +114,12 @@ Plan (`docs/PLAN.md`): **Phase 9** = task 1. **Phase 10** = tasks 2–6. **Phase
 - [x] 23. Label the request's arguments on approval cards
   - `approvals.arg.*` labels in `copy.ts`, rail values through `audit.rail.*`, known arguments first
   - _Requirements: UI-9_
+
+- [x] 24. Make the dashboard quicker to read
+  - Header: tagline and switch on one row, workspace name, Sandbox badge, and the mock-rails note on the next; the inbox no longer repeats the note
+  - `tag.*` short labels for every reason code in `copy.ts`, both themes, and `reasonTag` on `Copy`; `ReasonTags` in the feed, the overview alerts, and the run summary, with the sentence as `title` and screen-reader text
+  - `settledCount` and `heldMicros` on `Overview`; context lines and links on the KPI cards; the held card in the hold color while approvals are pending
+  - Approval card titles from `approvalTitle` in `src/ui/approvals/approval-view.ts`, with the agent, tool, and vendor on a second line in the accessible name
+  - Feed: names on one line, amounts right-aligned, a colored left edge on held and denied rows
+  - Scenarios: scroll the run into view when it starts; summary reasons as labels; the steps card no longer stretches to the summary's height
+  - _Requirements: UI-33, UI-34, UI-35, UI-36, UI-37, UI-38_
