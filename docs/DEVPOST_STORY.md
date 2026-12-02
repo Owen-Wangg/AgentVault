@@ -17,7 +17,7 @@ Paste into the Devpost "About the project" fields. The Kiro section is in `docs/
 - The rules say the app must stay available, free and unrestricted, **until the Judging Period ends on January 29, 2027**.
 - Pre-existing code must be disclosed. Everything here was written during the Submission Period (it opened Oct 30; the first commit is Nov 14), using open-source libraries.
 - Thumbnail: `docs/images/devpost-thumbnail.png` (1800 × 1200, 3:2, PNG), the tab icon with the name, the tagline, and four checks.
-- Image gallery: upload a few screenshots, since Design is a fifth of the score. For example: the live feed after a Payee hijack run (`docs/images/payee-hijack-feed.png`), the approvals inbox with both hijack cards, "Chain verified." on Audit, the testnet card with its BaseScan link, and the overview in Kiroween mode. Crop out any third-party logos.
+- Image gallery: the seven screenshots in `docs/images/`, numbered in upload order (2880 × 1920, 3:2, light theme): the Payee hijack run (`01-payee-hijack-flow.png`), the approvals inbox with both hijack cards (`02-approvals-two-holds.png`), the tamper demo (`03-audit-tamper-demo.png`), the live feed after the decisions (`04-live-feed-after-decisions.png`), the overview (`05-overview.png`), the testnet card with its BaseScan link (`09-testnet-basescan.png`), and "Chain verified." on Audit (`10-audit-chain-verified.png`).
 
 ## Inspiration
 
