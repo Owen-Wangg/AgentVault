@@ -277,6 +277,18 @@ describe("agentvault_fetch", () => {
     const { call } = await connect({ fetch: failing });
     const result = await call("agentvault_pay", { vendor: "nimbus-weather", amount: "1", session_id: SESSION, idempotency_key: "k" });
     expect(result.isError).toBe(true);
-    expect(textOf(result)).toBe(copy.default["mcp.unavailable"]);
+    expect(textOf(result)).toBe(`${copy.default["mcp.unavailable"]}\nidempotency_key: k`);
+  });
+
+  it("MCP-3: when AgentVault can't be reached, the error names the generated key so a retry can reuse it", async () => {
+    const failing = (async () => {
+      throw new TypeError("fetch failed");
+    }) as typeof fetch;
+    const { call } = await connect({ fetch: failing });
+    const result = await call("agentvault_pay", { vendor: "nimbus-weather", amount: "1", session_id: SESSION });
+    expect(result.isError).toBe(true);
+    const [message, keyLine] = textOf(result).split("\n");
+    expect(message).toBe(copy.default["mcp.unavailable"]);
+    expect(keyLine).toMatch(/^idempotency_key: mcp_[0-9a-f]{40}$/);
   });
 });

@@ -190,14 +190,21 @@ export function createAgentVaultMcpServer(options: McpToolOptions): McpServer {
       ...(options.timeoutMs ? { timeoutMs: options.timeoutMs } : {}),
     });
 
-  /** Runs one call: no key means no request at all (MCP-7); anything thrown becomes an error result. */
-  const guard = async (run: (apiKey: string) => Promise<CallToolResult>): Promise<CallToolResult> => {
+  /**
+   * Runs one call: no key means no request at all (MCP-7); anything thrown becomes an error result.
+   * When the call may have run, the error names its idempotency key, so a retry can reuse it even
+   * if the key was generated here rather than sent by the agent.
+   */
+  const guard = async (run: (apiKey: string) => Promise<CallToolResult>, idempotencyKey?: string): Promise<CallToolResult> => {
     if (!options.apiKey) return errorResult(t("mcp.authError", "default"));
     try {
       return await run(options.apiKey);
     } catch (error) {
       if (error instanceof InvalidAmount) return errorResult(t("mcp.invalidAmount", "default"));
-      return failureOf(error);
+      const result = failureOf(error);
+      const message = result.content[0]?.type === "text" ? result.content[0].text : "";
+      if (idempotencyKey && message === t("mcp.unavailable", "default")) return errorResult(`${message}\nidempotency_key: ${idempotencyKey}`);
+      return result;
     }
   };
 
@@ -210,14 +217,15 @@ export function createAgentVaultMcpServer(options: McpToolOptions): McpServer {
       inputSchema: PayInput,
       outputSchema: DecisionOutput,
     },
-    (input) =>
-      guard(async (apiKey) => {
+    (input) => {
+      const key = input.idempotency_key ?? generatedIdempotencyKey("agentvault_pay", { ...input, idempotency_key: undefined }, now());
+      return guard(async (apiKey) => {
         const amount = dollars(input.amount);
-        const key = input.idempotency_key ?? generatedIdempotencyKey("agentvault_pay", { ...input, idempotency_key: undefined }, now());
         const tool = input.rail === "mpp" ? "mpp.pay" : "x402.pay";
         const decision = await clientFor(apiKey, input.session_id).pay(input.vendor, amount, key, tool);
         return decisionResult(decision, key, options.baseUrl);
-      }),
+      }, key);
+    },
   );
 
   server.registerTool(
@@ -241,13 +249,14 @@ export function createAgentVaultMcpServer(options: McpToolOptions): McpServer {
       inputSchema: RequestToolInput,
       outputSchema: DecisionOutput,
     },
-    (input) =>
-      guard(async (apiKey) => {
+    (input) => {
+      const key = input.idempotency_key ?? generatedIdempotencyKey("agentvault_request_tool", { ...input, idempotency_key: undefined }, now());
+      return guard(async (apiKey) => {
         const args = toolArgs(input.args);
-        const key = input.idempotency_key ?? generatedIdempotencyKey("agentvault_request_tool", { ...input, idempotency_key: undefined }, now());
         const decision = await clientFor(apiKey, input.session_id).tool(input.tool, args, key);
         return decisionResult(decision, key, options.baseUrl);
-      }),
+      }, key);
+    },
   );
 
   return server;
