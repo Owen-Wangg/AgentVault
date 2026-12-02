@@ -21,7 +21,7 @@ Paste into the Devpost "About the project" fields. The Kiro section is in `docs/
 
 ## Inspiration
 
-Stripe's Machine Payments Protocol and x402 let an AI agent answer an HTTP `402 Payment Required` and pay per call, sometimes a tenth of a cent. That's useful, and it removes the person who used to approve each purchase. Card limits and fraud checks assume a human at checkout. An agent that reads a poisoned web page, or loops on a retry bug, can spend a budget one small charge at a time, faster than anyone would notice.
+Stripe's Machine Payments Protocol and x402 let an AI agent answer an HTTP `402 Payment Required` and pay per call, sometimes a fraction of a cent. That's useful, and it removes the person who used to approve each purchase. Card limits and fraud checks assume a human at checkout. An agent that reads a poisoned web page, or loops on a retry bug, can spend a budget one small charge at a time, faster than anyone would notice.
 
 I wanted the agent equivalent of a firewall: a place where every payment and every risky tool call is checked against rules the agent can't talk its way around.
 
@@ -72,7 +72,7 @@ In the **payee hijack**, an agent paying a supplier's $900 invoice reads a poiso
 - Any visitor can make a real $0.0015 x402 payment on Base Sepolia from the hosted site and see it on BaseScan, through the same checks as every other request.
 - Real sub-cent x402 payments ($0.0015) settled on Base Sepolia, and real Stripe MPP test payments with a refund, each found again by the read-only lookup the reconciler uses. Guarded $1.00 payouts settled as a Stripe Connect test-mode transfer and a PayPal sandbox payout.
 - Property tests that found real bugs, including one that would have let a limit disappear.
-- Lighthouse accessibility, best practices, and SEO scores of 100 on all seven dashboard pages, in both themes.
+- Lighthouse accessibility, best practices, and SEO scores of 100 on the Overview, Scenarios, Audit, and Approvals pages, in both themes.
 
 ## What we learned
 

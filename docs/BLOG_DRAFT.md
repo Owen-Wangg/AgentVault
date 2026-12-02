@@ -1,16 +1,14 @@
-# Blog post draft
+# Blog post
 
-For dev.to, Medium, or another third-party blog platform. About 1,150 words.
+Published on dev.to on 2026-11-21: <https://dev.to/owenwang/my-ai-agent-fell-for-a-prompt-injection-the-480-refund-still-didnt-run-38p5>. This is the source text, about 1,150 words.
 
 Bonus Blog Prize rules (Official Rules, section 4, read 2026-11-16): the post must be public, be about Kiro and the project build, be published during the Submission Period (until Dec 4, 2026, 2:00 PM PT), and **mention that it's written as part of the Kiroween 2026 hackathon**. The italic first line of the post does that; keep it. Put the post's URL in the submission form.
-
-To post on dev.to: create a post, switch the editor to Markdown, and paste everything from the `---` line just above `title:` to the end of the file. dev.to takes the title from the front matter, so the post has no `#` heading. Set `published: true` when it's ready, or publish from the editor. The cover is the site's own 1200×630 social image.
 
 ---
 
 ---
 title: My AI agent fell for a prompt injection. The $480 refund still didn't run.
-published: false
+published: true
 description: What I built for Kiroween 2026, and why I stopped vibe coding to build it.
 tags: ai, security, kiro, hackathon
 cover_image: https://owen-agentvault.vercel.app/opengraph-image.png

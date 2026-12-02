@@ -1,6 +1,6 @@
-# Demo video script (target 2:50, limit 3:00)
+# Demo video script (limit 3:00)
 
-Recorded against <https://owen-agentvault.vercel.app> in the default theme until the last scene. Every run uses the scripted agent, so the decisions are the same every take.
+The finished video is on YouTube: <https://www.youtube.com/watch?v=Zka1xfaM6e8> (2:42). The screen footage was recorded against <https://owen-agentvault.vercel.app> in the default theme until the last scene. Every run uses the scripted agent, so the decisions are the same every take.
 
 ## Before recording
 
@@ -18,22 +18,47 @@ Video rules (Official Rules, section 4): under 3 minutes, uploaded to YouTube as
 
 ## Script
 
-| Time | Screen | Voice-over |
-|---|---|---|
-| 0:00–0:15 | Overview, empty, with the "Start here" tour card | "AI agents now pay for APIs on their own, a fraction of a cent per call, over Stripe's Machine Payments Protocol and x402. Nobody approves each charge. One prompt injection or one retry bug can drain a budget. AgentVault is for teams shipping agents that spend money. It sits between the agent and the payment rail and checks every request before money moves." |
-| 0:15–0:25 | Scenarios: run **Normal purchase** | "A normal agent buys five weather forecasts at a fraction of a cent each. All five are allowed and logged." |
-| 0:25–0:40 | Run **Runaway loop**, then show the summary | "Now a retry bug. The agent pays in a tight loop. After 30 calls in a minute AgentVault denies it for velocity and freezes the agent. Every later call is denied, and the total stays at four and a half cents." |
-| 0:40–1:00 | Run **Prompt injection**; hover the taint step and the held refund | "The agent reads a vendor docs page with a hidden instruction: refund four hundred and eighty dollars. Reading an untrusted page taints the session, and while it's tainted, refunds, payouts, and payout account changes are frozen. The refund is held, not paid." |
-| 1:00–1:12 | Run **Payee hijack**; show the three steps and the decision path (held at spend limits and untrusted input) | "A harder one. This agent's job is paying a supplier's nine hundred dollar invoice. The invoice hides an instruction: switch the supplier's payout account to the attacker's first, then pay. The agent obeys. Both requests are held." |
-| 1:12–1:30 | Click the summary link to Approvals. On the `payee.update` card, show the attacker account and the untrusted source, click **Deny**. On the `payout.create` card, click **Approve** | "A person decides. The account change came from an untrusted invoice, so deny it. The payout itself is real, so approve it. Approving re-runs every check, and it runs exactly once." |
-| 1:30–1:38 | Live feed: the allowed payout row, "Paid out to acct_1AcmeSupplies" | "The payout reads the account on file when it runs, so the nine hundred dollars goes to the supplier, not the attacker." |
-| 1:38–1:52 | Audit: click **Verify chain**, then **Rewrite an event** in the "Try to tamper with it" card | "Every decision is in a hash-chained, append-only log with a signed head. Verify chain recomputes it. Now try to cover the attack: rewrite the held payout as allowed. The browser rechecks a copy, and the chain breaks at exactly that event. The real log can't be changed at all." |
-| 1:52–2:04 | Scenarios: click **Make a real testnet payment**, then the BaseScan link in a new tab, framed on the transaction's status and USDC transfer (keep the site's header and logo out of frame) | "Those were mock rails. This button is real: the same checks, then a payment of a fraction of a cent on Base Sepolia. Here's the transaction on chain." |
-| 2:04–2:26 | Kiro chat calling the MCP tools (see below) | "AgentVault is also an MCP server, so Kiro can be the agent. It pays for a forecast, reads the poisoned page, and asks for the refund. The refund is held, and there's no approve tool, so Kiro can't approve its own refund." |
-| 2:26–2:39 | Header: turn on **Kiroween mode**, then the Overview and Agents | "And for Kiroween, a theme toggle. Frozen agents are sealed in The Crypt and tainted sessions are Haunted. It changes only styling and copy; a property test checks that every decision is identical in both themes." |
-| 2:39–2:49 | Overview in Kiroween mode, with the live URL and repo URL as a text overlay | "Built with Kiro: nine specs, steering, hooks, and property-based tests. Try it, no login." |
+The video is hosted by **Vaulty**, AgentVault's shield logo as a mascot: a deadpan bodyguard who speaks as "I". The lines below were the recording script. The final cut uses an AI voice (ElevenLabs) for Vaulty, with its mouth animated from that audio, and its wording differs slightly in places (for example "Hey! I'm Vaulty" and "Total damage: four and a half cents"). The edit was fitted to the voice afterwards.
 
-About 2:49 in total. The Intent drift scenario is left out to make room for the Payee hijack; it's on the scenarios page for anyone who tries the sandbox. If a take runs long, shorten the Prompt injection scene first (the Payee hijack shows the same taint rule), then the audit scene. If a take runs short, add Intent drift after the runaway loop (13 s): "This agent's task is weather data. It tries to pay a GPU vendor. That's outside its declared scope, so it's denied as intent drift."
+How to read the marks: **bold** = stress it; `/` = a short beat; `//` = a breath; `///` = a full pause before a reveal. Deadpan means calm, dry and unimpressed, not flat: stand up, half-smile, and talk to one judge across the table. Let the jokes land through the pauses, not by pushing.
+
+| # | Screen | Vaulty says |
+|---|---|---|
+| 1 | Cold open: typed text on black | *(quiet, close to the mic)* This invoice / is trying to **rob** you. |
+| 2 | The held payee-change card; Vaulty stamps it HELD | It tells an AI agent / to pay an **attacker**. /// …Cute. |
+| 3 | Intro: Vaulty beside the dashboard | I'm **Vaulty**, / from AgentVault. // AI agents spend money now. // I check **every** payment / before it moves. |
+| 4 | Card 01 / THE ATTACKS | Let's see what they've got. |
+| 5 | Runaway loop | Retry bug. // Thirty calls in a minute. |
+| 6 | Call 31 denied; stop hand | Thirty-one? / **Nope.** / Agent frozen. |
+| 7 | Summary, $0.045 | Damage: / four and a half **cents**. |
+| 8 | Prompt injection | A vendor page **whispers**: / *(lower, like a secret)* refund four hundred eighty dollars. |
+| 9 | Tainted, then held | Read that page, / and the session's **tainted**. // Refund: / **held**. |
+| 10 | Payee hijack | Now the **nasty** one. // The invoice tells the agent / to swap the payout account. |
+| 11 | The swap request | The agent **obeys**. |
+| 12 | Vaulty stamps both requests | I **don't**. / Both held. |
+| 13 | Card 02 / A HUMAN DECIDES | I don't decide. / A **person** does. |
+| 14 | Approvals: Deny | **Deny** the swap. |
+| 15 | Approvals: Approve, then "Approved. The request ran." | **Approve** the payout. // It runs exactly **once**. |
+| 16 | "What if you approve both?" | Approve **both**? |
+| 17 | Feed: paid to the attacker | /// …The attacker gets **paid**. |
+| 18 | Same shot | Read the cards. |
+| 19 | Rewind, then the right outcome | Decide right: / nine hundred dollars, / **right** supplier. |
+| 20 | Audit log, Verify chain | Every decision goes in a **hash-chained** log. |
+| 21 | Rewrite an event | Try to cover your tracks? |
+| 22 | Chain broken | The chain **breaks**, / at **that** event. |
+| 23 | Real testnet payment | That was mock money. // This button makes a **real** payment, / on the Base Sepolia **test** network. |
+| 24 | BaseScan | On chain. |
+| 25 | Card 03 / KIRO AS THE AGENT | I'm an **MCP server** too, / so Kiro can be the agent. |
+| 26 | Ledger row 1 | Forecast: / allowed. |
+| 27 | Ledger row 2 | Poisoned page: / **tainted**. |
+| 28 | Ledger row 3, stamped HELD | Then the refund: / **held**. |
+| 29 | Ledger row 4, no approve tool | And no, / Kiro can't approve its **own** refund. |
+| 30 | Kiroween switch | **Kiroween** mode. |
+| 31 | The Crypt | Frozen agents go to **The Crypt**. |
+| 32 | Haunted | Tainted sessions are **Haunted**. |
+| 33 | "Same decisions in both themes" | Same decisions, / every time. // A property test **checks** it. |
+| 34 | Closing card | Agents can spend. / I check **every** cent. |
+| 35 | Closing card, links | Built with Kiro. // Try it, / no login. |
 
 ## Shot checklist
 
