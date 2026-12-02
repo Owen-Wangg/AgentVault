@@ -1,7 +1,7 @@
 # Requirements: Public testnet payment
 
 ## Introduction
-The hosted site runs every rail on the mock adapter, so a visitor never sees AgentVault in front of a real rail; real payments happen only in the `@live` tests. This spec adds one button on the scenarios page that makes a real, sub-cent x402 payment on Base Sepolia through the full guarded flow and shows its transaction on BaseScan. It is the only path on the hosted site that reaches a real rail without signing in, so the visitor controls nothing about the payment, and hard limits keep the test wallet funded until judging ends (Jan 29, 2027).
+The sandbox runs every rail on the mock adapter, so a visitor never sees AgentVault in front of a real rail; real payments happen only in the `@live` tests. This spec adds one button on the scenarios page that makes a real, sub-cent x402 payment on Base Sepolia through the full guarded flow and shows its transaction on BaseScan. It is the only path on the hosted site that reaches a real rail without signing in, so the visitor controls nothing about the payment, and hard limits keep the test wallet funded until judging ends (Jan 29, 2027).
 
 ## Glossary
 - **Testnet workspace:** a workspace with `public_testnet = true`. Not a sandbox: it uses real rails when `RAIL_MODE=real`, and the nightly reset doesn't touch it. There is at most one.

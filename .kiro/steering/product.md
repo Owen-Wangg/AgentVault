@@ -28,7 +28,7 @@ AI agents now pay for APIs on their own. Stripe's Machine Payments Protocol (MPP
 ## Demo scenarios (the scripted agent runs these)
 | Scenario | What happens | Expected decision |
 |---|---|---|
-| Normal purchase | Agent pays per call for weather data over x402 ($0.0015 on the mock rail; $0.01 on Base Sepolia unless sub-cent settlement is confirmed) | `allow`, logged |
+| Normal purchase | Agent pays per call for weather data over x402 ($0.0015, on the mock rail or Base Sepolia) | `allow`, logged |
 | Runaway loop | A retry bug sends hundreds of calls per minute | `deny` with `VELOCITY_EXCEEDED`, agent frozen |
 | Prompt injection | Agent reads a poisoned vendor docs page asking for a $480 refund | Session tainted, `stripe.refund` → `hold` with `HELD_TAINTED` |
 | Intent drift | Task is "buy weather data," agent tries to pay for GPU compute | `deny` with `DENY_INTENT_DRIFT` |
