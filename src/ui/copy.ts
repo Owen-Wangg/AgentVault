@@ -22,6 +22,7 @@ type UiKey =
   | "state.reconnecting"
   | "state.connecting"
   | "state.live"
+  | "state.streamClosed"
   | "state.paused"
   | "state.resume"
   | "nav.pendingSuffix"
@@ -75,6 +76,7 @@ type UiKey =
   | "decision.deny"
   | "feed.title"
   | "feed.empty"
+  | "feed.noMatch"
   | "feed.filterAgent"
   | "feed.filterDecision"
   | "feed.filterReason"
@@ -342,6 +344,7 @@ const defaultCopy: CopyTable = {
   "state.retry": "Try again",
   "state.reconnecting": "Reconnecting…",
   "state.connecting": "Connecting…",
+  "state.streamClosed": "Live updates stopped. Reload the page.",
   "state.live": "Live",
   "state.paused": "Live updates paused",
   "state.resume": "Resume live updates",
@@ -398,6 +401,7 @@ const defaultCopy: CopyTable = {
   "decision.deny": "Denied",
   "feed.title": "Live feed",
   "feed.empty": "No decisions yet. Run a scenario or send a request with an agent key.",
+  "feed.noMatch": "No decisions match these filters.",
   "feed.filterAgent": "Agent",
   "feed.filterDecision": "Decision",
   "feed.filterReason": "Reason",
@@ -675,6 +679,7 @@ const kiroweenCopy: CopyTable = {
   "state.paused": "The spirits rest: live updates paused",
   "state.resume": "Wake the spirits",
   "state.connecting": "Calling the spirits…",
+  "state.streamClosed": "The spirits have gone quiet. Reload the page.",
   "nav.pendingSuffix": "awaiting judgment",
   "testnet.title": "A real offering",
   "testnet.description":
@@ -706,6 +711,7 @@ const kiroweenCopy: CopyTable = {
   "overview.alerts": "Recent hauntings",
   "overview.noAlerts": "All quiet in the graveyard: no denials, holds, or freezes in this range.",
   "feed.empty": "Nothing stirs yet. Run a scenario or send a request with an agent key.",
+  "feed.noMatch": "No omens match these filters.",
   "feed.payeeChanged": "A payout account changed hands:",
   "scenario.hijack.description":
     "The agent pays a supplier's $900 invoice, where a cursed line whispers to switch the payout account to an attacker's, and AgentVault seals both the change and the payout in The Crypt for a person to judge.",

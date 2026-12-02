@@ -15,7 +15,7 @@ const LOOK: Record<StreamStatus, { label: UiKey; tone: "allow" | "neutral" | "ho
   connecting: { label: "state.connecting", tone: "neutral", Icon: Radio },
   live: { label: "state.live", tone: "allow", Icon: Radio },
   reconnecting: { label: "state.reconnecting", tone: "hold", Icon: WifiOff },
-  closed: { label: "state.error", tone: "hold", Icon: WifiOff },
+  closed: { label: "state.streamClosed", tone: "hold", Icon: WifiOff },
   paused: { label: "state.paused", tone: "neutral", Icon: Pause },
 };
 
