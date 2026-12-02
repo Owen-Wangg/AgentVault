@@ -27,7 +27,7 @@ export type LiveStop = (typeof LIVE_STOPS)[number];
 /**
  * The vendors the agent can pay, with the category AgentVault's registry
  * gives each one. It must match the sandbox seed (src/server/sandbox/seed-data.ts);
- * a test checks that.
+ * no test checks that, so change both together.
  */
 export const LIVE_CATALOG = [
   { name: "nimbus-weather", category: "weather", offer: `weather forecasts, $${toDecimalString(WEATHER_PRICE)} per forecast` },

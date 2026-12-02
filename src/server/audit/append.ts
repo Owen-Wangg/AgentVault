@@ -96,8 +96,6 @@ export async function appendEvent(tx: Tx, input: AppendInput, options: AppendOpt
   return { ...body, prev_hash: head.hash, hash };
 }
 
-
-
 /** Rows read per page when verifying, so a long chain is never loaded whole. */
 export const VERIFY_PAGE_SIZE = 1_000;
 

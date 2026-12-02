@@ -16,7 +16,7 @@ Everything here runs on testnets, test mode, sandboxes, or mock rails. The publi
 
 ## Agent API
 
-Agents call these with a bearer API key. Pay and tool requests also take an \`Idempotency-Key\` header; a repeat with the same body returns the first result and never pays twice. Amounts are decimal strings of integer micros (1 USD = 1,000,000 micros), for example "1500" for $0.0015.
+Agents call these with a bearer API key. Pay and tool requests also take an \`Idempotency-Key\` header; a repeat with the same body within 24 hours returns the first result and never pays twice. Amounts are decimal strings of integer micros (1 USD = 1,000,000 micros), for example "1500" for $0.0015.
 
 - [POST /api/v1/pay](/api/v1/pay): pay a vendor over x402 (\`x402.pay\`) or Stripe MPP (\`mpp.pay\`).
 - [POST /api/v1/tool](/api/v1/tool): request a high-privilege tool: \`stripe.refund\`, \`wire_transfer\`, \`payout.create\`, \`paypal.payout\`, or \`payee.update\`. In a session that has read untrusted content, these are held for a person to approve.

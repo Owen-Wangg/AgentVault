@@ -5,8 +5,7 @@ import type { ToolDef as PolicyToolDef } from "@/core/taint";
  * The built-in tool registry (taint-and-intent design). The pay flow uses
  * a tool's registered rail to count its amount (chargeableMicros) and to
  * pick its adapter, even when the sandbox runs it on the mock adapter, so
- * sandbox amounts match real ones. The /api/v1/tool route arrives in
- * taint-and-intent task 5.
+ * sandbox amounts match real ones.
  */
 export interface ToolDef extends PolicyToolDef {
   /** debit: the agent spends. credit: the agent refunds or pays out (money-arithmetic). */

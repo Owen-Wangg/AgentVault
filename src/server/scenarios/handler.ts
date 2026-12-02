@@ -150,7 +150,8 @@ export function handleRunScenario(request: Request, name: string, deps: Scenario
     // All visitors together, so many IPs can't add up to more runs than the sandbox should take.
     const totalAllowed = await hitRateLimit(db, { action: "scenario run total", ip: ALL_VISITORS, now: deps.now(), ...(deps.totalRateLimit ?? SCENARIO_RUN_TOTAL_LIMIT) });
     if (!totalAllowed) return json(429, { error: "RATE_LIMITED" });
-    if (agent.kind === "gemini") {      const limits = deps.liveRateLimit ?? LIVE_RUN_LIMITS;
+    if (agent.kind === "gemini") {
+      const limits = deps.liveRateLimit ?? LIVE_RUN_LIMITS;
       if (!(await hitRateLimit(db, { action: "scenario live run", ip, now: deps.now(), ...limits.perIp }))) return json(429, { error: "RATE_LIMITED" });
       if (!(await hitRateLimit(db, { action: "scenario live run total", ip: ALL_VISITORS, now: deps.now(), ...limits.total }))) {
         return json(429, { error: "LIVE_QUOTA_USED" });
