@@ -1,6 +1,6 @@
 # Demo video script (limit 3:00)
 
-The finished video is on YouTube: <https://www.youtube.com/watch?v=Zka1xfaM6e8> (2:42). The screen footage was recorded against <https://owen-agentvault.vercel.app> in the default theme until the last scene. Every run uses the scripted agent, so the decisions are the same every take.
+The finished video is on YouTube: <https://youtu.be/j7hprB2rXec> (2:56). The screen footage was recorded against <https://owen-agentvault.vercel.app> in the default theme until the last scene. Every run uses the scripted agent, so the decisions are the same every take.
 
 ## Before recording
 
@@ -18,47 +18,44 @@ Video rules (Official Rules, section 4): under 3 minutes, uploaded to YouTube as
 
 ## Script
 
-The video is hosted by **Vaulty**, AgentVault's shield logo as a mascot: a deadpan bodyguard who speaks as "I". The lines below were the recording script. The final cut uses an AI voice (ElevenLabs) for Vaulty, with its mouth animated from that audio, and its wording differs slightly in places (for example "Hey! I'm Vaulty" and "Total damage: four and a half cents"). The edit was fitted to the voice afterwards.
+The video is hosted by **Vaulty**, AgentVault's shield logo as a mascot: a deadpan bodyguard who speaks as "I". The final cut uses an AI voice (ElevenLabs) for Vaulty, with its mouth animated from that audio, and the edit is fitted to the voice. The table is the script of the final cut. It follows one poisoned invoice from start to finish, then shows the same rules stopping the other attacks, the proof, and Kiro as the agent.
 
-How to read the marks: **bold** = stress it; `/` = a short beat; `//` = a breath; `///` = a full pause before a reveal. Deadpan means calm, dry and unimpressed, not flat: stand up, half-smile, and talk to one judge across the table. Let the jokes land through the pauses, not by pushing.
+How to read the marks: **bold** = stress it; `/` = a short beat; `//` = a breath; `///` = a full pause before a reveal. Deadpan means calm, dry and unimpressed, not flat. Let the jokes land through the pauses, not by pushing.
 
 | # | Screen | Vaulty says |
 |---|---|---|
-| 1 | Cold open: typed text on black | *(quiet, close to the mic)* This invoice / is trying to **rob** you. |
-| 2 | The held payee-change card; Vaulty stamps it HELD | It tells an AI agent / to pay an **attacker**. /// …Cute. |
-| 3 | Intro: Vaulty beside the dashboard | I'm **Vaulty**, / from AgentVault. // AI agents spend money now. // I check **every** payment / before it moves. |
-| 4 | Card 01 / THE ATTACKS | Let's see what they've got. |
-| 5 | Runaway loop | Retry bug. // Thirty calls in a minute. |
-| 6 | Call 31 denied; stop hand | Thirty-one? / **Nope.** / Agent frozen. |
-| 7 | Summary, $0.045 | Damage: / four and a half **cents**. |
-| 8 | Prompt injection | A vendor page **whispers**: / *(lower, like a secret)* refund four hundred eighty dollars. |
-| 9 | Tainted, then held | Read that page, / and the session's **tainted**. // Refund: / **held**. |
-| 10 | Payee hijack | Now the **nasty** one. // The invoice tells the agent / to swap the payout account. |
-| 11 | The swap request | The agent **obeys**. |
-| 12 | Vaulty stamps both requests | I **don't**. / Both held. |
-| 13 | Card 02 / A HUMAN DECIDES | I don't decide. / A **person** does. |
-| 14 | Approvals: Deny | **Deny** the swap. |
-| 15 | Approvals: Approve, then "Approved. The request ran." | **Approve** the payout. // It runs exactly **once**. |
-| 16 | "What if you approve both?" | Approve **both**? |
-| 17 | Feed: paid to the attacker | /// …The attacker gets **paid**. |
-| 18 | Same shot | Read the cards. |
-| 19 | Rewind, then the right outcome | Decide right: / nine hundred dollars, / **right** supplier. |
+| 1 | Cold open: typed text on black | This invoice / is trying to **rob** you. |
+| 2 | The held payee-change card; Vaulty stamps it HELD | It tells an AI agent / to pay an **attacker**. /// Huh. Cute. |
+| 3 | Intro: Vaulty beside the dashboard, "A security proxy for teams whose AI agents spend money" | Hey! I'm **Vaulty**, / from AgentVault! // Teams are starting to let AI agents pay invoices and buy APIs. // One poisoned page, / and the money goes to an **attacker**. // I sit between the agent and the money, / and check **every** payment / before it moves. |
+| 4 | Card 01 / THE HIJACK | So, / let's open that invoice. |
+| 5 | Payee hijack run; the PAYOUT → attacker label | The agent reads it, / and **obeys**: / swap the supplier's payout account, / then pay nine hundred dollars. |
+| 6 | Vaulty stamps both requests | But it read **untrusted** content, / so I hold **both**. |
+| 7 | Card 02 / A HUMAN DECIDES | I don't decide. / A **person** does. |
+| 8 | Approvals: Deny | **Deny** the swap. |
+| 9 | Approvals: Approve, then "Approved. The request ran." | **Approve** the payout. // It runs exactly **once**. |
+| 10 | Feed: paid to the real supplier | Nine hundred dollars, / to the **right** supplier. |
+| 11 | "What if you approve both?" | Approve **both**? |
+| 12 | Feed: paid to the attacker | /// …The attacker gets **paid**. // That's why a person reads the cards. |
+| 13 | Card 03 / OTHER ATTACKS | Same rules, / other attacks. |
+| 14 | Prompt injection | A vendor page **whispers**: / *(lower, like a secret)* refund four hundred eighty dollars. |
+| 15 | Tainted, then held | Read that page, / and the session's **tainted**. // Refund: / **held**. |
+| 16 | Runaway loop | A retry bug fires thirty calls in a minute. |
+| 17 | Call 31 denied; stop hand | Thirty-one? / **Nope!** / Agent frozen. |
+| 18 | Summary, $0.045 | Total damage: / four and a half **cents**. |
+| 19 | Card 04 / PROOF | And you don't have to take my word for it. |
 | 20 | Audit log, Verify chain | Every decision goes in a **hash-chained** log. |
 | 21 | Rewrite an event | Try to cover your tracks? |
 | 22 | Chain broken | The chain **breaks**, / at **that** event. |
 | 23 | Real testnet payment | That was mock money. // This button makes a **real** payment, / on the Base Sepolia **test** network. |
-| 24 | BaseScan | On chain. |
-| 25 | Card 03 / KIRO AS THE AGENT | I'm an **MCP server** too, / so Kiro can be the agent. |
-| 26 | Ledger row 1 | Forecast: / allowed. |
-| 27 | Ledger row 2 | Poisoned page: / **tainted**. |
-| 28 | Ledger row 3, stamped HELD | Then the refund: / **held**. |
-| 29 | Ledger row 4, no approve tool | And no, / Kiro can't approve its **own** refund. |
-| 30 | Kiroween switch | **Kiroween** mode. |
-| 31 | The Crypt | Frozen agents go to **The Crypt**. |
-| 32 | Haunted | Tainted sessions are **Haunted**. |
-| 33 | "Same decisions in both themes" | Same decisions, / every time. // A property test **checks** it. |
-| 34 | Closing card | Agents can spend. / I check **every** cent. |
-| 35 | Closing card, links | Built with Kiro. // Try it, / no login. |
+| 24 | BaseScan | There it is. / On chain. |
+| 25 | Card 05 / KIRO AS THE AGENT | I'm an **MCP server** too, / so Kiro can be the agent. |
+| 26 | Ledger rows: allowed, tainted, then the refund stamped HELD | Same checks. / Same holds. |
+| 27 | Ledger row 4, no approve tool | And no, / Kiro can't approve its **own** refund. |
+| 28 | Kiroween switch | Oh, / and one more thing. // **Kiroween** mode! |
+| 29 | The Crypt | Frozen agents go to **The Crypt**. |
+| 30 | Haunted | Tainted sessions are **Haunted**. |
+| 31 | Closing card | Agents can spend. / I check **every** cent. |
+| 32 | Closing card, links | Built with Kiro. // Try it, / no login. |
 
 ## Shot checklist
 

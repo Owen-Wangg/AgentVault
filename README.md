@@ -4,7 +4,7 @@ AgentVault is a security proxy between AI agents and payment rails (Stripe MPP a
 
 **Live sandbox:** <https://owen-agentvault.vercel.app> (no login and no real money: mock rails, plus one real Base Sepolia testnet payment)
 
-**Demo video (2:42):** <https://www.youtube.com/watch?v=Zka1xfaM6e8>
+**Demo video (2:56):** <https://youtu.be/j7hprB2rXec>
 
 **How Kiro was used:** [docs/KIRO_WRITEUP.md](docs/KIRO_WRITEUP.md) covers the Kiro IDE and CLI, the custom security-reviewer agent, hooks, specs, steering, MCP, property-based testing, and powers. The specs, steering, hooks, and agent are in [.kiro](.kiro).
 

@@ -6,7 +6,7 @@ Paste into the Devpost "About the project" fields. The Kiro section is in `docs/
 
 **Try it:** <https://owen-agentvault.vercel.app> (no login; mock rails, plus one real Base Sepolia testnet payment)
 
-**Submitted links** (2026-11-21): blog <https://dev.to/owenwang/my-ai-agent-fell-for-a-prompt-injection-the-480-refund-still-didnt-run-38p5>, X post <https://x.com/_Wangy_/status/2123945271801573693>. Video (2026-12-01): <https://www.youtube.com/watch?v=Zka1xfaM6e8>.
+**Submitted links** (2026-11-21): blog <https://dev.to/owenwang/my-ai-agent-fell-for-a-prompt-injection-the-480-refund-still-didnt-run-38p5>, X post <https://x.com/_Wangy_/status/2123945271801573693>. Video (2026-12-03): <https://youtu.be/j7hprB2rXec>.
 
 **Submission form checklist** (Official Rules, section 4, read 2026-11-16):
 - Category: **Frankenstein** (one category only). Bonus prizes to tick: Best Student Project (Frankenstein), Best Demo (automatic), Bonus Blog Prize, Social Blitz. Also **Best Ghost of Kiroween Past** ($2,000) if you registered for Kiroween 2025; Devpost checks that against its 2025 records.
